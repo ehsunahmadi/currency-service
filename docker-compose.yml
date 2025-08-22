@@ -1,0 +1,38 @@
+# docker-compose.yml
+
+services:
+  # The Redis Database Service
+  redis:
+    image: redis:7-alpine
+    container_name: iran-currency-redis
+    ports:
+      # Exposes Redis to your host machine on the default port
+      - "6379:6379"
+    volumes:
+      # Persists Redis data even if the container is removed
+      - redis-data:/data
+    restart: unless-stopped
+
+  # Our Node.js Application Service
+  app:
+    container_name: iran-currency-service
+    # Tells Docker Compose to build the image using the Dockerfile in the current directory
+    build: .
+    ports:
+      # Exposes our app to your host machine on port 3001
+      - "3001:3001"
+    # This is the key: it makes sure Redis is running before our app starts
+    depends_on:
+      - redis
+    # Loads environment variables from the .env file into our app's container
+    env_file:
+      - .env
+    # We override the REDIS_URL from the .env file here because inside the Docker network,
+    # the services can talk to each other using their service names.
+    environment:
+      - REDIS_URL=redis://redis:6379
+    restart: unless-stopped
+
+# Defines the named volume for Redis data persistence
+volumes:
+  redis-data:

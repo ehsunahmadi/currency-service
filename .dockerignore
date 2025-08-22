@@ -1,0 +1,22 @@
+# .dockerignore
+
+# Git
+.git
+.gitignore
+
+# Dependencies
+node_modules
+
+# Build output
+dist
+
+# Environment variables
+.env
+.env.example
+
+# Docker
+Dockerfile
+docker-compose.yml
+
+# Logs
+*.log
